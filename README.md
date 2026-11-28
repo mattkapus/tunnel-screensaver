@@ -9,6 +9,19 @@ Fly through a procedural wormhole or an underground tunnel on your Mac. The unde
 
 The project builds with local, ad hoc signing. You can build and use it on your own Mac without a paid Apple Developer membership.
 
+## Install with Homebrew
+
+Install Xcode and the Metal Toolchain as described above. Close System Settings, then run these commands in Terminal.
+
+```sh
+brew install mattkapus/tap/tunnel-screensaver
+tunnel-screensaver-install
+```
+
+Homebrew downloads the source and installer command. The second command builds a locally signed `.saver` and copies it into `~/Library/Screen Savers`. Then choose **Tunnel Screensaver** under **System Settings → Wallpaper → Screen Saver → Other**.
+
+After `brew upgrade tunnel-screensaver`, run `tunnel-screensaver-install` again to update the copy macOS uses. [Homebrew tap](https://github.com/mattkapus/homebrew-tap)
+
 ## Build the screensaver
 
 1. On the GitHub repository page, choose **Code → Download ZIP**, then unzip it. You can also clone the repository with Git.
