@@ -2,7 +2,22 @@
 
 Fly through a procedural wormhole or an underground tunnel on your Mac. The underground styles feature branching passages and occasional torchlit halls. Open **Options** in System Settings to adjust the flight and appearance.
 
-## What you need
+## Try the prebuilt screensaver
+
+You'll need an **Apple silicon Mac running macOS 27 or later**. The prebuilt ZIP includes everything the screensaver needs to run. [Download the prebuilt test release](https://github.com/mattkapus/tunnel-screensaver/releases/tag/v1.0.0-prebuilt-test.1)
+
+I don't have a paid Apple Developer Program membership, so this test build is locally signed and has no Apple notarization. After you [install and select the screensaver](#install-and-select-it), macOS may show a **“Tunnel Screensaver.saver” Not Opened** alert.
+
+### If macOS asks for approval
+
+1. Click **Done** on the alert.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. If you trust the copy from the GitHub release, click **Open Anyway** for **Tunnel Screensaver.saver**. Confirm when prompted and authenticate if requested.
+4. Return to **System Settings → Wallpaper → Screen Saver**, select **Tunnel Screensaver**, and click **Options** to check that the preview animates.
+
+If **Open Anyway** is missing, try starting the screensaver again and return to **Privacy & Security** right away. Apple says the button is available for about an hour after the attempt. [Apple’s approval instructions](https://support.apple.com/en-us/guide/mac-help/mh40617/mac)
+
+## Build requirements
 
 - An Apple silicon Mac running macOS 27 or later.
 - Xcode 27.2 and the Metal Toolchain. In **Xcode → Settings → Components**, install **Metal Toolchain** under **Other Components**. [Apple’s Metal Toolchain instructions](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components)
@@ -37,10 +52,32 @@ After `brew upgrade tunnel-screensaver`, run `tunnel-screensaver-install` again 
 ## Install and select it
 
 1. Close System Settings if it’s open. In Finder, press **Shift-Command-G**, enter `~/Library`, and press Return. Open **Screen Savers** or create that folder if it’s missing.
-2. Copy `Tunnel Screensaver.saver` from `Builds/Release` into **Screen Savers**. If Finder asks about an older copy, choose **Replace**.
+2. Copy `Tunnel Screensaver.saver` into **Screen Savers**. You'll find it in the unzipped download or in `Builds/Release` if you built it from source. If Finder asks about an older copy, choose **Replace**.
 3. Open **System Settings → Wallpaper → Screen Saver**. Choose **Tunnel Screensaver** under **Other**. Click **Options** to open its live preview and controls.
 
 You can also open `Tunnel Screensaver.xcodeproj` in Xcode, select the **Tunnel Preview** scheme, and press **Command-R** to run the standalone preview.
+
+## Screenshots
+
+### Tunnel styles
+
+| Cosmic | Aurora |
+| --- | --- |
+| ![Blue and violet light bending through the Cosmic tunnel](docs/screenshots/cosmic.jpg) | ![Green light sweeping through the Aurora tunnel](docs/screenshots/aurora.jpg) |
+| **Ember** | **Moonlight** |
+| ![Orange and red ribbons in the Ember tunnel](docs/screenshots/ember.jpg) | ![Silver-blue light in the Moonlight tunnel](docs/screenshots/moonlight.jpg) |
+| **Dirt** | **Stone** |
+| ![Earth walls with exposed roots in the Dirt tunnel](docs/screenshots/dirt.jpg) | ![Rock walls with metal veins and colored gemstones in the Stone tunnel](docs/screenshots/stone.jpg) |
+| **Dirt & Stone** | **Torchlit hall** |
+| ![Brown earth and gray rock interleaved in the Dirt & Stone tunnel](docs/screenshots/dirt-and-stone.jpg) | ![Torchlit pillars and a treasure chest in an underground hall](docs/screenshots/torchlit-hall.jpg) |
+
+### Options
+
+Open **Options** beside the selected screensaver. **Flight** controls speed, camera motion, and branch frequency. **Appearance** controls the tunnel style, specks, glow, and transparency. The Dirt & Stone style shown here also exposes the sliders for roots, metal veins, and gemstones.
+
+| Flight | Appearance |
+| --- | --- |
+| ![Flight tab with speed, camera motion, branch frequency, and Show a Hall](docs/screenshots/options-flight.jpg) | ![Appearance tab for Dirt & Stone with sliders for roots, gold veins, silver veins, gemstones, specks, wall glow, and wall transparency](docs/screenshots/options-appearance.jpg) |
 
 ## License
 
