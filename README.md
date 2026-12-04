@@ -4,7 +4,7 @@ Fly through a procedural wormhole or an underground tunnel on your Mac. The unde
 
 ## Try the prebuilt screensaver
 
-You'll need an **Apple silicon Mac running macOS 27 or later**. You can install the prebuilt ZIP without Xcode. Download the `Tunnel-Screensaver-…-macOS-arm64.zip` file under **Assets** and unzip it in Finder. [Latest release](https://github.com/mattkapus/tunnel-screensaver/releases/latest)
+You'll need an **Apple silicon Mac running macOS 27 or later**. You can install the prebuilt ZIP without Xcode. Download the `Tunnel-Screensaver-…-macOS-arm64.zip` file under **Assets** and unzip it in Finder. [Latest release](https://github.com/tunnel-screensaver/tunnel-screensaver/releases/latest)
 
 I don't have a paid Apple Developer Program membership, so the prebuilt screensaver uses a local signature and has no Apple notarization. After you [install and select the screensaver](#install-and-select-it), macOS may show a **“Tunnel Screensaver.saver” Not Opened** alert.
 
