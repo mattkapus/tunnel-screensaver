@@ -17,25 +17,24 @@ I don't have a paid Apple Developer Program membership, so the prebuilt screensa
 
 If **Open Anyway** is missing, try starting the screensaver again and return to **Privacy & Security** right away. Apple says the button is available for about an hour after the attempt. [Apple’s approval instructions](https://support.apple.com/en-us/guide/mac-help/mh40617/mac)
 
+## Install with Homebrew
+
+Homebrew can download and install the prebuilt screensaver without Xcode. Close System Settings first. If you already installed a copy from the ZIP or source formula, move that copy of `Tunnel Screensaver.saver` out of `~/Library/Screen Savers` before running this command in Terminal.
+
+```sh
+brew install --cask mattkapus/tap/tunnel-screensaver
+```
+
+Choose **Tunnel Screensaver** under **System Settings → Wallpaper → Screen Saver → Other**. If macOS shows a warning, follow the [approval steps above](#if-macos-asks-for-approval).
+
+Use `brew upgrade --cask mattkapus/tap/tunnel-screensaver` for future updates. [Homebrew tap and uninstall instructions](https://github.com/mattkapus/homebrew-tap)
+
 ## Build requirements
 
 - An Apple silicon Mac running macOS 27 or later.
 - Xcode 27.2 and the Metal Toolchain. In **Xcode → Settings → Components**, install **Metal Toolchain** under **Other Components**. [Apple’s Metal Toolchain instructions](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components)
 
 The project builds with local, ad hoc signing. You can build and use it on your own Mac without a paid Apple Developer membership.
-
-## Install with Homebrew
-
-Install Xcode and the Metal Toolchain as described above. Close System Settings, then run these commands in Terminal.
-
-```sh
-brew install mattkapus/tap/tunnel-screensaver
-tunnel-screensaver-install
-```
-
-Homebrew downloads the source and installer command. The second command builds a locally signed `.saver` and copies it into `~/Library/Screen Savers`. Then choose **Tunnel Screensaver** under **System Settings → Wallpaper → Screen Saver → Other**.
-
-After `brew upgrade tunnel-screensaver`, run `tunnel-screensaver-install` again to update the copy macOS uses. [Homebrew tap](https://github.com/mattkapus/homebrew-tap)
 
 ## Build the screensaver
 
