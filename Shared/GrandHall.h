@@ -7,32 +7,9 @@ constant float hallBay = 47.0;
 constant float hallAisle = 23.5;
 constant float3 torchColor = float3(1.0, 0.46, 0.16);
 
-struct HallFurnishing {
-    float3 origin;
-    float rotation;
-    float scale;
-    uint type; // Chest, fountain, statue, sarcophagus, or an empty slot.
-};
-
-HallFurnishing hallFurnishing(uint slot, constant FrameUniforms &frame) {
-    const float stations[] = { 163.0, 216.0, 296.0, 349.0 };
-    uint bay = slot / 2u;
-    uint side = slot % 2u;
-    uint firstAisle = (frame.hallSeed >> 1) & 1u;
-    bool onRoute = side == (firstAisle ^ uint(bay >= 2u));
-    uint key = hash(frame.hallSeed ^ (slot * 0x85ebca6bu) ^ 0x14d77f5bu);
-    uint firstType = hash(frame.hallSeed + 83u) % 4u;
-    uint type = onRoute ? (firstType + bay) % 4u : (firstType + bay + 1u + key % 3u) % 4u;
-    bool skipPrimary = randomValue(frame.hallSeed + 97u) < 0.60 && bay == (hash(frame.hallSeed + 101u) % 4u);
-    if (onRoute ? skipPrimary : randomValue(key + 1u) >= 0.37) {
-        type = 4u;
-    }
-    float direction = side == 0u ? -1.0 : 1.0;
-    float x = direction * mix(62.5, 64.8, randomValue(key + 2u));
-    float z = frame.hallStart + hallScale.z * (stations[bay] + mix(-4.5, 4.5, randomValue(key + 3u)));
-    float rotate = direction * mix(0.48, 0.98, randomValue(key + 4u));
-    float3 origin = float3(hallCenter(frame) + float2(x, hallFloor * hallScale.y - 0.04), z);
-    return { origin, rotate, mix(0.91, 1.06, randomValue(key + 5u)), type };
+float3 hallCenterpieceOrigin(constant FrameUniforms &frame) {
+    return float3(hallCenter(frame) + float2(0.0, hallFloor * hallScale.y - 0.04),
+                  frame.hallStart + hallCenterpieceStation * hallScale.z);
 }
 
 float3 hallColumn(uint row, uint side, constant FrameUniforms &frame) {
@@ -115,20 +92,12 @@ float3 hallWallLight(WallVertex in, float3 world, float3 dx, float3 dy, constant
         float2 fromBase = float2(abs(abs(room.x) - hallAisle), nearestBay);
         float contact = 1.0 - smoothstep(5.1, 10.4, max(fromBase.x, fromBase.y));
         albedo *= 1.0 - 0.48 * contact;
-        if (abs(room.x) > 36.0) {
-            float shadow = 0.0;
-            for (uint bay = 0u; bay < 4u; ++bay) {
-                HallFurnishing item = hallFurnishing(2u * bay + uint(room.x > 0.0), frame);
-                if (item.type < 4u) {
-                    float2 delta = (world - item.origin).xz;
-                    float radius = (item.type == 1u ? 11.5 : 7.7) * item.scale;
-                    shadow = max(shadow, 1.0 - smoothstep(0.55, 1.0, length(delta) / radius));
-                }
-            }
-            albedo *= 1.0 - 0.59 * shadow;
-        }
-        float medallion = 1.0 - smoothstep(0.22, 0.67, abs(length(float2(room.x, along - 251.0)) - 7.2));
-        albedo = mix(albedo, float3(0.26, 0.18, 0.11), 0.70 * max(aisle, medallion));
+        float distance = length((world - hallCenterpieceOrigin(frame)).xz);
+        float radius = frame.hallCenterpieceRadius;
+        float shadow = 1.0 - smoothstep(0.73 * radius, radius + 3.5, distance);
+        float border = 1.0 - smoothstep(0.24, 0.68, abs(distance - radius - 2.5));
+        albedo = mix(albedo, float3(0.26, 0.18, 0.11), 0.70 * max(aisle, border));
+        albedo *= 1.0 - 0.46 * shadow;
     }
     return albedo * hallLighting(world, normal, frame);
 }
@@ -299,18 +268,14 @@ float3 rotateFurnishing(float3 point, float turn) {
 }
 
 vertex FurnishingVertex hallFurnishingVertex(
-    uint id [[vertex_id]], uint instance [[instance_id]], constant FrameUniforms &frame [[buffer(0)]],
-    constant CameraState &camera [[buffer(2)]], constant uint &type [[buffer(3)]],
-    const device HallMeshVertex *mesh [[buffer(4)]]
+    uint id [[vertex_id]], constant FrameUniforms &frame [[buffer(0)]],
+    constant CameraState &camera [[buffer(2)]], const device HallMeshVertex *mesh [[buffer(4)]]
 ) {
-    HallFurnishing item = hallFurnishing(instance, frame);
-    if (item.type != type) {
-        return { float4(2.0, 2.0, 2.0, 1.0), float3(0.0), float3(0.0), float3(0.0), float3(0.0), 0.0, 0u };
-    }
+    float turn = -hallAisleSide(frame) * mix(0.21, 0.52, randomValue(frame.hallSeed + 83u));
     HallMeshVertex sample = mesh[id];
-    float3 world = item.origin + item.scale * rotateFurnishing(sample.position, item.rotation);
+    float3 world = hallCenterpieceOrigin(frame) + rotateFurnishing(sample.position, turn);
     float4 position = project(world, camera.pose, frame.resolution.x / frame.resolution.y);
-    return { position, world, sample.position, rotateFurnishing(sample.normal, item.rotation),
+    return { position, world, sample.position, rotateFurnishing(sample.normal, turn),
              camera.pose.origin - world, position.w, sample.material };
 }
 
@@ -336,10 +301,16 @@ fragment float4 hallFurnishingFragment(
         shine = 0.13;
         break;
     case 2u: {
-        float grain = sin((14.0 * in.local.y + 7.0 * in.local.z) + 3.4 * detail);
-        float planks = smoothstep(0.018, 0.052, abs(fract(0.88 * in.local.y + 0.5) - 0.5));
-        albedo = float3(0.29, 0.115, 0.032) * (0.85 + 0.19 * grain) * mix(0.47, 1.12, planks);
-        shine = 0.12;
+        float2 grid = 2.4 * float2(in.local.x + 0.42 * in.local.y, in.local.z + 0.7 * in.local.y);
+        uint2 cell = uint2(int2(floor(grid)));
+        uint key = cell.x * 0x9e3779b9u ^ cell.y * 0x85ebca6bu;
+        float2 offset = 0.32 * (float2(randomValue(key), randomValue(key + 1u)) - 0.5);
+        float dist = length((fract(grid) - 0.5 - offset) * float2(1.0, 1.16));
+        float radius = mix(0.22, 0.48, randomValue(key + 2u));
+        float edge = 1.0 - smoothstep(radius - 0.095, radius + 0.035, dist);
+        float grain = mix(edge * mix(0.36, 1.0, randomValue(key + 3u)), 0.55, smoothstep(0.14, 0.48, footprint));
+        albedo = mix(float3(0.28, 0.115, 0.026), float3(0.94, 0.65, 0.19), grain);
+        shine = 0.35 + 0.40 * grain;
         break;
     }
     case 3u:
@@ -360,13 +331,60 @@ fragment float4 hallFurnishingFragment(
         shine = 0.61;
         break;
     }
-    default: {
+    case 6u: {
         float flow = 0.5 + 0.5 * sin(11.0 * in.local.y - 181.0 * clock + 5.0 * length(in.local.xz));
         albedo = float3(0.20, 0.44, 0.53) * (0.62 + 0.46 * flow);
         emission = float3(0.13, 0.24, 0.32) * (0.50 + 0.65 * flow);
         shine = 0.45;
         break;
     }
+    case 7u:
+        albedo = float3(0.94, 0.63, 0.17) * (0.77 + 0.29 * detail);
+        shine = 1.13;
+        break;
+    case 8u:
+        albedo = float3(0.60, 0.64, 0.72) * (0.78 + 0.25 * detail);
+        shine = 1.08;
+        break;
+    case 9u:
+    case 10u:
+    case 11u: {
+        float3 tint = in.material == 9u ? float3(0.69, 0.023, 0.065)
+                   : (in.material == 10u ? float3(0.025, 0.58, 0.22) : float3(0.065, 0.18, 0.79));
+        float facet = saturate(dot(normal, normalize(float3(-0.37, 0.78, -0.53))));
+        albedo = tint * mix(0.23, 1.26, facet);
+        emission = tint * 0.10 * facet;
+        shine = 1.19;
+        break;
+    }
+    case 12u: {
+        float grain = sin(17.0 * in.local.y + 8.0 * in.local.z + 4.1 * detail);
+        float joint = smoothstep(0.018, 0.07, abs(fract(0.89 * in.local.y + 0.5) - 0.5));
+        albedo = float3(0.29, 0.104, 0.031) * mix(0.45, 1.15, joint) * (0.94 + 0.17 * grain);
+        shine = 0.12;
+        break;
+    }
+    case 13u: {
+        // Sample in sculpted coordinates so the veins run continuously through the marble.
+        float3 p = in.local;
+        uint seed = frame.hallSeed ^ 0xd8346e7bu;
+        float clouds = noise(p * 0.14, 0u, seed);
+        float variation = noise(p * 0.39, 0u, seed + 17u);
+        float layer = dot(p, float3(0.104, 0.059, 0.117)) + 0.88 * clouds + 0.24 * variation;
+        float distance = abs(fract(layer) - 0.5);
+        float width = clamp(0.16 * footprint, 0.008, 0.065);
+        float veining = 1.0 - smoothstep(0.015, 0.038 + width, distance);
+        float edge = 1.0 - smoothstep(0.035, 0.14 + width, distance);
+        float3 marble = mix(float3(0.56, 0.60, 0.62), float3(0.92, 0.91, 0.86),
+                           saturate(0.37 + 0.72 * clouds - 0.34 * edge));
+        albedo = mix(marble, float3(0.27, 0.33, 0.40), veining * (0.51 + 0.29 * variation));
+        shine = 0.26;
+        break;
+    }
+    default:
+        albedo = float3(0.55, 0.043, 0.025) * (0.8 + 0.46 * detail);
+        shine = 0.18;
+        break;
     }
     float3 light = hallLighting(in.world, normal, frame);
     float3 facing = normalize(eye + normalize(in.toEye + float3(0.0, 12.0, 6.0)));

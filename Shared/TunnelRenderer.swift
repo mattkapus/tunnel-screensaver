@@ -25,6 +25,7 @@ final class TunnelRenderer {
         var hallSeed: UInt32
         var hallTime: Float
         var hallEarly: UInt32
+        var hallCenterpieceRadius: Float
 
         var showsRoots: Bool {
             rootAmount > 0 && (wallMaterial == TunnelPalette.WallMaterial.dirt.rawValue
@@ -282,7 +283,8 @@ final class TunnelRenderer {
             hallStart: hall.start,
             hallSeed: hall.seed,
             hallTime: Float((flight.lastTime ?? 0).truncatingRemainder(dividingBy: 128)),
-            hallEarly: hall.early ? 1 : 0
+            hallEarly: hall.early ? 1 : 0,
+            hallCenterpieceRadius: Self.hallFurnishings.centerpiece(for: hall.seed).radius
         )
         guard let cameraEncoder = buffer.makeComputeCommandEncoder() else { return nil }
         cameraEncoder.setComputePipelineState(cameraPipeline)
@@ -346,7 +348,7 @@ final class TunnelRenderer {
         )
     }
 
-    private func drawHall(_ encoder: MTLRenderCommandEncoder) {
+    private func drawHall(_ encoder: MTLRenderCommandEncoder, seed: UInt32) {
         encoder.setRenderPipelineState(hallStonePipeline)
         encoder.setDepthStencilState(wallDepth)
         // Six paired rows. Profiles in GrandHall.h have 16 pillar and 7 bracket rings.
@@ -361,11 +363,8 @@ final class TunnelRenderer {
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6 * 24 * 6, instanceCount: 6)
         encoder.setRenderPipelineState(hallFurnishingPipeline)
         encoder.setVertexBuffer(hallFurnishingBuffer, offset: 0, index: 4)
-        for (index, range) in Self.hallFurnishings.ranges.enumerated() {
-            var type = UInt32(index)
-            encoder.setVertexBytes(&type, length: MemoryLayout<UInt32>.size, index: 3)
-            encoder.drawPrimitives(type: .triangle, vertexStart: range.lowerBound, vertexCount: range.count, instanceCount: 8)
-        }
+        let range = Self.hallFurnishings.centerpiece(for: seed).vertices
+        encoder.drawPrimitives(type: .triangle, vertexStart: range.lowerBound, vertexCount: range.count)
         encoder.setRenderPipelineState(hallFlamePipeline)
         encoder.setDepthStencilState(particleDepth)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 12)
@@ -401,7 +400,7 @@ final class TunnelRenderer {
             drawRoots(encoder)
         }
         if frame.showsHall {
-            drawHall(encoder)
+            drawHall(encoder, seed: frame.hallSeed)
         }
         if frame.specksPerCell > 0 {
             encoder.setRenderPipelineState(particlePipeline)
@@ -439,7 +438,7 @@ final class TunnelRenderer {
                 solids.setRenderPipelineState(hallWallPipeline)
                 solids.setDepthStencilState(wallDepth)
                 drawMainPassage(solids)
-                drawHall(solids)
+                drawHall(solids, seed: frame.hallSeed)
             }
             solids.endEncoding()
             pass.depthAttachment.texture = nil

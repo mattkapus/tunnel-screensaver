@@ -4,9 +4,9 @@ Fly through a procedural wormhole or an underground tunnel on your Mac. The unde
 
 ## Try the prebuilt screensaver
 
-You'll need an **Apple silicon Mac running macOS 27 or later**. The prebuilt ZIP includes everything the screensaver needs to run. [Download the prebuilt test release](https://github.com/mattkapus/tunnel-screensaver/releases/tag/v1.0.0-prebuilt-test.1)
+You'll need an **Apple silicon Mac running macOS 27 or later**. You can install the prebuilt ZIP without Xcode. Download the `Tunnel-Screensaver-…-macOS-arm64.zip` file under **Assets** and unzip it in Finder. [Latest release](https://github.com/mattkapus/tunnel-screensaver/releases/latest)
 
-I don't have a paid Apple Developer Program membership, so this test build is locally signed and has no Apple notarization. After you [install and select the screensaver](#install-and-select-it), macOS may show a **“Tunnel Screensaver.saver” Not Opened** alert.
+I don't have a paid Apple Developer Program membership, so the prebuilt screensaver uses a local signature and has no Apple notarization. After you [install and select the screensaver](#install-and-select-it), macOS may show a **“Tunnel Screensaver.saver” Not Opened** alert.
 
 ### If macOS asks for approval
 
@@ -61,15 +61,23 @@ You can also open `Tunnel Screensaver.xcodeproj` in Xcode, select the **Tunnel P
 
 ### Tunnel styles
 
-| Cosmic | Aurora |
+| Cosmic | Aurora | Ember | Moonlight |
+| --- | --- | --- | --- |
+| ![Blue and violet light bending through the Cosmic tunnel](docs/screenshots/cosmic.jpg) | ![Green light sweeping through the Aurora tunnel](docs/screenshots/aurora.jpg) | ![Orange and red ribbons in the Ember tunnel](docs/screenshots/ember.jpg) | ![Silver-blue light in the Moonlight tunnel](docs/screenshots/moonlight.jpg) |
+
+| Dirt | Stone | Dirt & Stone |
+| --- | --- | --- |
+| ![Earth walls with exposed roots in the Dirt tunnel](docs/screenshots/dirt.jpg) | ![Rock walls with metal veins and colored gemstones in the Stone tunnel](docs/screenshots/stone.jpg) | ![Brown earth and gray rock interleaved in the Dirt & Stone tunnel](docs/screenshots/dirt-and-stone.jpg) |
+
+### Grand halls
+
+Each torchlit hall features one centerpiece. To visit a hall early, choose an underground style and click **Show a Hall** in **Options**.
+
+| Treasure pile | Mausoleum |
 | --- | --- |
-| ![Blue and violet light bending through the Cosmic tunnel](docs/screenshots/cosmic.jpg) | ![Green light sweeping through the Aurora tunnel](docs/screenshots/aurora.jpg) |
-| **Ember** | **Moonlight** |
-| ![Orange and red ribbons in the Ember tunnel](docs/screenshots/ember.jpg) | ![Silver-blue light in the Moonlight tunnel](docs/screenshots/moonlight.jpg) |
-| **Dirt** | **Stone** |
-| ![Earth walls with exposed roots in the Dirt tunnel](docs/screenshots/dirt.jpg) | ![Rock walls with metal veins and colored gemstones in the Stone tunnel](docs/screenshots/stone.jpg) |
-| **Dirt & Stone** | **Torchlit hall** |
-| ![Brown earth and gray rock interleaved in the Dirt & Stone tunnel](docs/screenshots/dirt-and-stone.jpg) | ![Torchlit pillars and a treasure chest in an underground hall](docs/screenshots/torchlit-hall.jpg) |
+| ![Open and closed chests, goblets, and a shield on a mound of coins and gems](docs/screenshots/torchlit-hall.jpg) | ![A stone mausoleum with a red cross above the entrance](docs/screenshots/hall-mausoleum.jpg) |
+| **Fountain** | **Marble statue** |
+| ![A large round fountain with arcing water jets](docs/screenshots/hall-fountain.jpg) | ![A veined marble statue holding a staff between torchlit pillars](docs/screenshots/hall-marble-statue.jpg) |
 
 ### Options
 

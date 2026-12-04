@@ -12,6 +12,7 @@ constant uint ringsPerArm = 32;
 constant float armReach = 320.0;
 constant float3 hallScale = float3(1.36, 1.32, 1.50);
 constant float hallLength = 512.0 * hallScale.z;
+constant float hallCenterpieceStation = 254.0;
 
 enum class WallMaterial : uint {
     light, dirt, stone, dirtAndStone
@@ -39,6 +40,7 @@ struct FrameUniforms {
     uint hallSeed;
     float hallTime;
     uint hallEarly;
+    float hallCenterpieceRadius;
 };
 
 bool showsRoots(constant FrameUniforms &frame) {
@@ -178,6 +180,10 @@ float hallEnvelope(float z, constant FrameUniforms &frame) {
 
 float2 hallCenter(constant FrameUniforms &frame) {
     return float2(18.0, 10.0) * (float2(randomValue(frame.hallSeed), randomValue(frame.hallSeed + 1u)) - 0.5);
+}
+
+float hallAisleSide(constant FrameUniforms &frame) {
+    return (frame.hallSeed & 2u) != 0u ? 1.0 : -1.0;
 }
 
 constant float hallHalfWidth = 55.0;
@@ -331,11 +337,10 @@ float3 flightCenter(float z, constant FrameUniforms &frame) {
     float3 center = routeBackbone(z, frame) + float3(laneOffset(junction, junction.route), 0.0);
     if (frame.hallSeed != 0u) {
         float along = hallAlong(z, frame);
-        float firstAisle = easeQuintic(137.0, 182.0, along) * (1.0 - easeQuintic(220.0, 271.0, along));
-        float secondAisle = easeQuintic(269.0, 319.0, along) * (1.0 - easeQuintic(365.0, 418.0, along));
-        float direction = (frame.hallSeed & 2u) != 0u ? 1.0 : -1.0;
-        center.x += direction * 36.0 * hallScale.x * (firstAisle - secondAisle);
-        center.y += hallScale.y * (4.0 * firstAisle - 2.0 * secondAisle);
+        // Approach between the pillars, then move into the side aisle before reaching the centerpiece.
+        float aisle = easeQuintic(207.0, 260.0, along) * (1.0 - easeQuintic(317.0, 373.0, along));
+        center.x += hallAisleSide(frame) * 33.0 * hallScale.x * aisle;
+        center.y += hallScale.y * 1.9 * aisle;
     }
     return center;
 }
@@ -392,16 +397,16 @@ kernel void updateCamera(constant FrameUniforms &frame [[buffer(0)]], device Cam
         float3 farGuide = flightCenter(lookAhead + 24.0 * anticipation, frame);
         focus = 0.48 * focus + 0.34 * nearGuide + 0.18 * farGuide;
     }
-    // Keep the next aisle in view as the camera crosses the pillars, with a slight upward look into the vault.
+    // Frame the centerpiece on approach, then ease the view forward before flying past it.
     float hall = hallEnvelope(z, frame);
     if (hall > 0.0) {
-        float3 aisle = flightCenter(z + 25.0 + 12.0 * anticipation, frame);
         float along = hallAlong(z, frame);
-        float firstLook = easeQuintic(126.0, 161.0, along) * (1.0 - easeQuintic(199.0, 235.0, along));
-        float secondLook = easeQuintic(257.0, 295.0, along) * (1.0 - easeQuintic(337.0, 377.0, along));
-        float side = (frame.hallSeed & 2u) != 0u ? 1.0 : -1.0;
-        float3 glance = float3(10.0 * side * (firstLook - secondLook), 3.2 - 8.0 * max(firstLook, secondLook), 0.0);
-        focus = mix(focus, aisle + glance, hall * 0.88);
+        float depth = focus.z - z;
+        float toCenterpiece = (hallCenterpieceStation - along) * hallScale.z;
+        float2 displayCenter = hallCenter(frame) + float2(0.0, hallFloor * hallScale.y + 13.0);
+        float2 look = eye.xy + (displayCenter - eye.xy) * (depth / max(36.0, toCenterpiece));
+        float glance = easeQuintic(81.0, 121.0, along) * (1.0 - easeQuintic(232.0, 267.0, along));
+        focus.xy = mix(focus.xy + float2(0.0, 2.9 * hall), look, 0.84 * glance);
     }
     camera.pose = makeFrame(eye, focus - eye, camera.motion.w);
 }
