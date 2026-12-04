@@ -25,8 +25,8 @@ Homebrew can install the prebuilt screensaver without Xcode.
 2. In Terminal, add the tap and trust this cask once. If you already use this tap, run `brew update` first.
 
    ```sh
-   brew tap mattkapus/tap
-   brew trust --cask mattkapus/tap/tunnel-screensaver
+   brew tap tunnel-screensaver/tap
+   brew trust --cask tunnel-screensaver/tap/tunnel-screensaver
    ```
 
 3. Install the screensaver.
@@ -37,7 +37,13 @@ Homebrew can install the prebuilt screensaver without Xcode.
 
 4. Choose **Tunnel Screensaver** under **System Settings → Wallpaper → Screen Saver → Other**. If macOS shows a warning, follow the [approval steps above](#if-macos-asks-for-approval).
 
-Use `brew upgrade --cask tunnel-screensaver` for future updates. [Homebrew tap and uninstall instructions](https://github.com/mattkapus/homebrew-tap)
+If Homebrew reports that the cask exists in multiple taps, use the project tap explicitly.
+
+```sh
+brew install --cask tunnel-screensaver/tap/tunnel-screensaver
+```
+
+Use `brew upgrade --cask tunnel-screensaver` for future updates. [Homebrew tap and uninstall instructions](https://github.com/tunnel-screensaver/homebrew-tap)
 
 ## Build requirements
 
