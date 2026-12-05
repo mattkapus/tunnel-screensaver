@@ -1,3 +1,5 @@
+<img src="docs/branding/tunnel-screensaver-logo.png" width="128" height="128" alt="Blue and violet wormhole logo">
+
 # Tunnel Screensaver
 
 Fly through a procedural wormhole or an underground tunnel on your Mac. The underground styles feature branching passages and occasional torchlit halls. Open **Options** in System Settings to adjust the flight and appearance.
